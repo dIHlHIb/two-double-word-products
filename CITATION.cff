@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite the manuscript by its title and author handle."
+type: software
+authors:
+  - name: "dIHlHIb"
+title: "Reproduction materials for Exact worst-case errors for two double-word multiplications"
+license: "MIT"
+preferred-citation:
+  type: unpublished
+  authors:
+    - name: "dIHlHIb"
+  title: "Exact worst-case errors for two double-word multiplications"
+  year: 2026
+  license: "CC-BY-4.0"

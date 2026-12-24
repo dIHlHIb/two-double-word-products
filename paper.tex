@@ -1,0 +1,498 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amsfonts}
+\setlength{\textwidth}{156mm}
+\setlength{\textheight}{239mm}
+\setlength{\oddsidemargin}{1.6mm}
+\setlength{\topmargin}{-10mm}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{14pt}
+\setlength{\footskip}{24pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt}
+\linespread{1.035}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\pagestyle{myheadings}
+\raggedbottom
+\ifdefined\pdfinfoomitdate \pdfinfoomitdate=1\fi
+\ifdefined\pdfsuppressptexinfo \pdfsuppressptexinfo=15\fi
+\ifdefined\pdftrailerid \pdftrailerid{}\fi
+\newcommand{\RN}{\operatorname{RN}}
+\newcommand{\Fast}{\operatorname{FastTwoSum}}
+\newcommand{\Two}{\operatorname{TwoSum}}
+\newcommand{\Prod}{\operatorname{TwoProd}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\done}{\unskip\nobreak\hfill$\square$}
+\newcommand{\para}[1]{\par\smallskip\textbf{#1.}\enspace}
+\newcommand{\review}[1]{\par\smallskip{\small\textbf{Authorship and review.}
+AI systems were used extensively to produce the proofs, programs and text. #1
+No human expert or journal has reviewed this work.\par}}
+\newcommand{\heading}[2]{%
+\markright{\footnotesize dIHlHIb\hfill #1\hfill}%
+{\raggedright\LARGE\bfseries #2\par}\smallskip
+{\large dIHlHIb}\hfill December 2026\par
+\smallskip\hrule\medskip}
+\newcommand{\fma}{\operatorname{FMA}}
+\newcommand{\ufp}{\operatorname{ufp}}
+\newcommand{\DOne}{\texttt{DWTimesDW1}}
+\newcommand{\DThree}{\texttt{DWTimesDW3}}
+\ifdefined\pdfinfo\pdfinfo{/Title (Exact worst-case errors for two double-word multiplications) /Author (dIHlHIb)}\fi
+\newcommand{\sect}[1]{{\large\bfseries #1\par}\smallskip}
+\begin{document}
+\heading{Double-word multiplication}{Exact worst-case errors for two\\double-word multiplications}
+
+\textbf{Abstract.}
+Muller and Rideau [2, Section~2.4] gave bounds on three double-word
+multiplications and left their asymptotic optimality unproved.
+We treat the first and third. The second is the subject of our
+earlier note [5]. For binary precision $p\ge8$, unbounded
+exponents and rounding to nearest with ties to even, we determine
+both maxima and all equality cases. The leading coefficients are
+$5$ and $4$. For the first algorithm, moving ties toward zero or away
+from zero changes the limit to $11/2$ and the gap to order $\sqrt u$.
+For the third, equal operands reduce the sharp uniform coefficient
+to $7/2$. Here $u=2^{-p}$ and all coefficients multiply $u^2$.
+
+\para{Theorem 1}
+Let $N=2^p$, $g=u^2$. For normalized nonzero inputs $X=x+a$,
+$Y=y+b$ and output $Z$ defined in Section~1, put
+\[
+ C=\frac{|Z-XY|}{g|XY|}.
+\]
+With ties to even, the maxima for Algorithms 10 and 12 of [1]
+(Algorithms 6 and 8 of [2]) are respectively
+\[
+ M_1=\frac{5-8u+u^2}{(1+3u-u^2)(1+5u-u^2)},\qquad
+ M_3=\frac{4-15u+6u^2}{(1+3u-3u^2)(1+3u-2u^2)} .
+\]
+Our examples use low parts of common sign $s\in\{-1,1\}$. Write
+\[
+ x=1+Hu,\quad y=1+Ku,\quad a=s(N-A)g,\quad b=s(N-B)g.       \tag{1}
+\]
+All maximizers follow from this table by multiplying each input
+pair independently by a signed power of two. Interchange of the inputs
+is allowed in the first row only.
+\begin{center}
+\begin{tabular}{lccccc}
+\hline
+Algorithm & $H$ & $K$ & $A$ & $B$ & $s$\\ \hline
+\DOne & 2&4&1&1&+1\\
+\DThree & 2&2&3&2&+1\\ \hline
+\end{tabular}
+\end{center}
+Thus $M_1=5-48u+O(u^2)$ and $M_3=4-39u+O(u^2)$.
+Theorems 2 and 3 concern different ties and repeated inputs.
+\review{An independent AI review re-derived the proofs and tested the
+statements with its own exact programs.}
+
+\newpage
+\sect{1. Model, algorithms and common estimates}
+
+We use binary floating point of precision $p\ge8$ including the leading
+bit, with unbounded exponents and zero. Each component is representable.
+$\RN$ rounds to nearest with one fixed rule for all midpoints, including
+input normalization $\RN(X)=x$, $\RN(Y)=y$. The rule is even unless
+stated otherwise. Independent sign changes and power-of-two scalings
+commute with these algorithms (the output scales by their product).
+Hence take $1\le x,y<2$. Then $|a|,|b|\le u$, $P=XY>0$, and $H,K$
+in (1) are even nonnegative integers. The lows need not have the same
+sign or be integer multiples of $g$.
+
+Both algorithms start with $h=\RN(xy)$ and $e=xy-h$ exactly, as by
+an FMA, then compute the following quantities. Each parenthesis
+following $\RN$ is evaluated exactly before one rounding.
+\[
+\begin{array}{ll}
+\DOne & q=\RN(xb),\quad v=\RN(ay),\quad j=\RN(q+v),\\[2pt]
+\DThree & r=\RN(ab),\quad q=\RN(xb+r),\quad j=\RN(ay+q).
+\end{array}
+\]
+Set $w=\RN(e+j)$, $z=\RN(h+w)$, $d=\RN(z-h)$, $f=\RN(w-d)$.
+The returned pair is $(z,f)$. We measure its exact sum $Z=z+f=h+w$
+by Fast2Sum [1,2], since $h\ge1$ and $|w|\le6u$ below. All three
+midpoint rules used here give the error-free sum [2].
+
+\para{Accounting}
+Let $\epsilon_v$, for example, be $v-ay$, and define each other
+rounding error as the rounded value minus its exact argument.
+Then $Z-P$ is exactly
+\[
+\begin{cases}
+ -ab+\epsilon_q+\epsilon_v+\epsilon_j+\epsilon_w
+      &\text{for }\DOne,\\
+ \epsilon_r+\epsilon_q+\epsilon_j+\epsilon_w
+      &\text{for }\DThree.
+\end{cases}
+\]
+We call $|\epsilon|/g$ the cost of a rounding. A real argument
+of magnitude at most $2^k u$ costs at most $2^{k-1}$, by half
+the grid spacing just below that endpoint. The same bound holds
+if the rounded magnitude is strictly below $2^k u$.
+
+\para{Error budgets}
+Here and below, absolute errors are counted in units of $g$. We recall
+the grid argument of [2]. $e/g$ is a multiple of four since both $xy/g$
+and $h/g$ are. For the first order, charge $|ab|/g\le1$ for omission,
+then $1,1,2$ for $q,v,j$. For the third, charge $u/2,1,2$ for $r,q,j$.
+Indeed $|r|\le g$, $|xb+r|\le2u-g$ and $|j|\le4u$.
+If $xy\ge2$, $|e|\le2u$, so $w$ costs at most four. Thus
+\[
+ C\le\frac{9}{2(1-u)^2}\quad\hbox{or}\quad
+ C\le\frac{7+u/2}{2(1-u)^2},
+\]
+respectively. If $x=1$ or $y=1$, then $e=0$ and one of the first
+order's cross products is exact. The bounds are $4/(1-u)^2$ and
+$(3+u/2)/(1-u)^2$. These cases fall below $M_1>5-48u$ and
+$M_3>4-39u$, obtained by clearing denominators.
+
+\newpage
+\sect{2. Two separately rounded cross products}
+
+Assume $x,y>1$ and $xy<2$. Now $|e|\le u$ and $x+y<3$ since
+$(x-1)(y-1)>0$. Thus $x+y\le3-2u$ and in both orders
+$|j|\le3u$ by monotonicity, allowing $2g$ before rounding $j$.
+So $w$ costs at most two. If $|j|\ge2u$, then $j/g$ is divisible
+by four and $w$ is exact. Always $P\ge(1+u)^2$ here.
+
+\para{Eliminating cases for \DOne}
+We detail the alternatives in [2, Section~2.6] to localize equality.
+If $|j|<2u$, its cost is at most one. If either $|q|$ or $|v|$
+is below $u/2$, the corresponding rounding costs at most $1/4$
+and $|ab|/g<1/2$. The total is at most $4.75$. Otherwise $q/g,v/g$
+are integers. When both magnitudes are at least $u$, opposite signs
+are necessary, $|q+v|\le u$, $j$ is exact and $w$ costs at most one.
+If one magnitude is below $u$, its cost is at most $1/2$.
+Any inexact $j$ then rounds a midpoint to a multiple of $4g$ by
+evenness, making $w$ exact. For these integral cross terms the total is at most $4.5$.
+
+Thus $C\ge M_1$ requires $|j|\ge2u$ and both magnitudes at least
+$u$ (otherwise the total is at most $4.5$). The signs agree since opposite signs would give $|q+v|\le2u-2g$.
+The budget is five, so
+\[
+ P\le 5/(5-48u)<1+10u,\qquad H+K\le10
+\]
+by $P\ge1+(H+K-2)u$ and parity. Each cross rounding must cost
+more than $1-48u$. In (1) we have $0\le B\le H$ and $0\le A\le K$
+since $|xb|/g\ge N-1/2$, $|ay|/g\ge N-1/2$ and the lows
+are now in $[u/2,u]$ in magnitude, making $A,B$ integers.
+
+\para{Parity forces the extremum}
+The magnitudes before rounding are
+$N+H-B-HBu$ and $N+K-A-KAu$. The perturbations are at most
+$64u<1-48u$. An even integer before the perturbation would
+be representable and too close to allow the required cost.
+Thus $B,A$ are odd. Both magnitudes round down, with losses
+$1-HBu$, $1-KAu$ respectively. Their signed errors must reinforce
+the omitted $-ab$, so $s=1$ (otherwise even a cost of two at $j$
+cannot suffice). Now
+\[
+ (q+v)/g=2N+H+K-A-B-2.
+\]
+The sum must round at a midpoint above $2N$ in these units.
+Hence $H+K-A-B-2\ge2$ and $H+K\ge6$.
+
+If $H+K\ge8$, then $P\ge1+10u-16u^2$ exceeds the first table
+product. Also, summing the individual costs gives
+\[
+ |Z-P|/g\le 5-[(H+1)B+(K+1)A]u+ABu^2
+ \le 5-10u+64u^2<5-8u+u^2.
+\]
+At six, $A=B=1$ is forced.
+Then $(q,v,j,e,w)/g=(N,N+2,2N,8,2N+8)$ up to interchange,
+giving $M_1$.\done
+\newpage
+\sect{3. Rounded low product and two fused cross terms}
+
+Use the first paragraph of Section~2 for \DThree. If $|j|\ge2u$, the
+cost is at most $3+u/2$. Otherwise it is at most $4+u/2$.
+Thus $C\ge M_3$ requires $|j|<2u$, $|q|\ge u$ and $|e+j|>2u$.
+Each of the costs of $q,j,w$ must exceed its respective cap $1,1,2$
+minus $40u$. We have
+\[
+ P\le (4+u/2)/(4-39u)<1+11u,\qquad H+K\le12.
+\]
+Consequently $e=HKg\le36g$. Then $j>2u-36g$.
+Both $q/g$ and $ay/g$ are at most $N+12$. Their sum exceeds
+$2N-37$, so each exceeds $N-49$. Thus $ay/g>N-49$ and
+$xb/g>N-51$. This puts both lows above $u/2$. Use (1) with integral $A,B$.
+
+\para{Localizing the last midpoint}
+Write $q/g=N+Q$, $j/g=2N-D$ with $Q\ge0$ and $0<D<HK$,
+both even. Since $w$ is inexact, $e/g$ is divisible by four and $(e+j)/g>2N$, we have $D\equiv2\bmod 4$.
+Put $R=r/g\in[0,1]$. The inputs to the two FMAs, in units of $g$, are
+\[
+ N+H-B-HBu+R,\qquad 2N+Q+K-A-KAu.
+\]
+It follows that $B\le H+1$ (the first input is at least $N-1/2$),
+$Q\le H+2$ and $A\le Q+K+D+1\le51$. Hence
+$P\ge1+(H+K+2)u-62u^2$ forces $H+K\le8$ by parity.
+
+\para{Recovering the integers}
+Now $A\le27$, $B\le7$, $H,K\le6$. The first input is an integer
+minus $1-R+HBu\le(A+B+1/2+HB)u\le76.5u$. Its distance
+from the rounded value exceeds $1-40u$, so the integer is odd
+and rounding goes down, giving $Q=H-B$.
+Since $KAu\le162u<1-40u$, the second input must also have odd
+integer part before subtracting $KAu$, and rounds down.
+Thus $A=K+Q+D-1$ and $A+B=H+K+D-1$.
+
+The last rounding must reinforce the two downward errors
+(otherwise its cost of two cancels them). Hence $w=e+j-2g$.
+Substitution of $A+B=H+K+D-1$ gives
+\[
+ (P-Z)/g=4-[(H+1)B+(K+1)A]u+ABu^2.
+\]
+If $H+K\ge6$, then $P\ge1+8u-34u^2$ exceeds the second table
+product. Also $A+B\ge7$ gives $(P-Z)/g\le4-21u+189u^2
+<4-15u+6u^2$. Otherwise $H=K=D=2$, $B=0$ or $2$. The choice $B=0$
+violates even normalization at $y=1+2u$. Thus $B=2,A=3$.
+Directly $(q,j,e,w)/g=(N,2N-2,4,2N)$, giving $M_3$.\done
+
+\newpage
+\sect{4. Moving the midpoints}
+
+\para{Theorem 2}
+For \DOne, if every midpoint goes toward zero, or every midpoint
+goes away from zero, then
+\[
+ 11/2-\sup C=\Theta(\sqrt u)\qquad (p\to\infty).
+\]
+In particular each fixed rule attains the general leading constant
+of [2, Theorem 2.6] in the limit.
+
+\para{Why the gap cannot vanish faster}
+The estimates of Sections~1--2 apply until a midpoint at $j$ is rounded.
+In the mixed case the budget of $4.5$ can increase by one because $j$ may cost one even when $w$ costs two. For $C>5.25$, necessarily $x,y>1$, $xy<2$, $|j|<2u$ and just
+one of $|q|,|v|$ is in $[u/2,u)$ (both below $u$ cost at most
+five altogether). Say it is $|v|$. The budget is $5.5$, including
+$1/2$ for $v$. Thus $|a|>3u/4$ and this rounding costs more
+than $1/4$. Write $|a|=(N-A)g$, $A$ integral. Since
+\[
+ |ay|/g=N+K-A-KAu<N,\qquad K<4A/3,
+\]
+rounding to an integer requires $KAu>1/4$ to lose that much.
+So $A>\sqrt{3N}/4$. The omitted term alone saves at least $Au$
+from the budget, and $P>1$. This proves the lower bound on the gap.
+
+\para{Two families}
+Put $t=\sqrt N\ge64$. Use (1). For ties toward zero take $s=1$,
+$H=2$, $B=1$, $K$ the least even integer at least $t/\sqrt2$,
+and $A=K+4$. Then $1/2<KAu<1$,
+\[
+ (q,v,j,e)/g=(N,N-5,2N-6,2K).
+\]
+For ties away take $s=-1$, $H$ the largest even integer at most
+$2t$, $K=2\lfloor t/(2\sqrt2)\rfloor-6$,
+$B=H-5$ and $A=K+5$. Now $3<HBu<4$, $0<KAu<1/2$
+and $N<HK<2N$ by $2t-2<H\le2t$ and
+$t/\sqrt2-8<K\le t/\sqrt2-6$. In particular
+$|xb|/g=N+5-HBu$ lies strictly between $N+1$ and $N+2$
+while $|ay|/g=N-5-KAu$. Hence
+\[
+ (q,v,j,e)/g=(-N-2,-N+5,-2N+2,HK-2N).
+\]
+Both inputs are strictly normalized in each family. In both rows
+$j$ and $w$ round consecutive midpoints with signed errors $-g$
+and $-2g$ respectively, since $e/g$ is divisible by four and
+$2u<|e+j|<4u$. The two cross errors in units of $g$ are
+$(-1+2u,-1+KAu)$ and $(3-HBu,-KAu)$ respectively. These tend
+to $(-1,-1/2)$ within $O(1/t)$, while $P$ and $ab/g$ tend to one
+at that rate. This proves the other direction.\done
+\newpage
+\sect{5. What changes when the inputs coincide?}
+
+\para{Theorem 3}
+For \DThree\ with identical pairs and ties to even, $C<7/2$
+for every $p\ge8$, and $\sup C\to7/2$. This is the general
+product used as a square, including $r=\RN(a^2)$.
+
+\para{Upper bound for $x^2<2$}
+The case $x=1$ follows from Section~1. Assume $a\ne0$, as a zero low
+gives the exact square. For $1<x<\sqrt2$ use Section~2. When
+$|j|\ge2u$, $w$ is exact. When $|j|<2u$ and $|q|<u$, the
+budget is $3.5+u/2$, sufficient since $P\ge(1+u)^2$.
+For both ranges of $x^2$ write
+\[
+ s=\operatorname{sign}(a),\quad m=x|a|/g,\quad
+ R_0=a^2/g,\quad R=r/g,\quad Q=|q|/g.
+\]
+The signs of $q,j$ are $s$ since $m>R$. If $Q\ge N$ but
+$|j|<2u$, then $Q+m<2N-1$ by evenness. Thus $Q=N$,
+$m<N-1$, $m+sR\ge N-1/2$, forcing $s=1$, $m\ge N-3/2$.
+In detail, $Q>N$ would require $Q\ge N+2$ and $m\ge Q-1-R$,
+contradicting $Q+m<2N-1$. For $Q=N$ the first FMA rounds
+up by at most $g/2$ since $m+R<N$. The second rounds
+$Q+m\in[2N-3/2,2N-1)$ down to $2N-2$ in units of $g$.
+Their combined cost is at most one, which suffices.
+
+\para{Upper bound for $x^2\ge2$}
+We can assume $|e+j|>4u$, since otherwise even $5+u/2$
+suffices. Thus $|j|>2u$ and $Q\ge N$: if $Q<N$, then
+$Q\le N-1$, $m\le Q+1/2+R$, giving $m+Q<2N$.
+Now $Q$ is even. Write $\delta=Q-m-sR$, so $|\delta|\le1$.
+If $|a|=u$, normalization makes $m=N+H$ divisible by four.
+Hence $Q=m$ by evenness, $j=2q$, and the cost is at most five.
+Otherwise $R<1$. Then $|m-Q|<2$, so $j=2q$ by rounding on
+the $4g$ grid above $2u$. Indeed $2Q$ is divisible by four,
+and the exact input $Q+m$ in magnitude is within two units of it.
+Substituting $j=2q$ gives $(j-2xa-a^2)/g=2s\delta+2R-R_0$.
+In particular
+\[
+ \frac{|Z-P|}{g}\le4+\left|2s\delta+2R-R_0\right|
+ \le4+2|\delta|+R_0+u .                                   \tag{2}
+\]
+Write $|a|=(N-A)g$, $A\ge1$. Thus $R_0+u\le(1-u)^2+u<1$.
+If $x\ge\sqrt2+2u$, we are done since $P>2$.
+For smaller $x$, it suffices to beat $7-10u$ since
+$3.5P\ge3.5(\sqrt2-u)^2>7-10u$.
+
+\newpage
+\sect{6. The narrow interval above $\sqrt2$ and sharpness}
+
+For $A\ge6$, use $R_0+u\le(1-6u)^2+u<1-10u$ in (2).
+For $A<6$, $A$ is one of $1,\ldots,5$. Since
+$1.414<x<1.423$, each $Ax$ is at distance at least $0.07$ from
+an integer, as is $m=N+H-Ax$. Also $1-R\le10.5u$. Thus
+$m+sR$ is at distance greater than $0.028$ from any integer.
+The rounding grid has spacing two here, so an error of at least $0.972$ would require an odd integer within $0.028$. Thus $|\delta|<0.972$, and (2) gives less than
+$6.944<7-10u$. This completes the uniform bound.
+
+\para{Forcing a large error with a single low component}
+Set $t=\sqrt N\ge64$. Choose $H$ maximal subject to $H\le t$,
+$H\equiv2\bmod4$, and put $L=\lceil H/\sqrt2\rceil$.
+Take $\ell$ minimal with $\ell\ge LN/H$, $\ell+L\equiv0\bmod4$.
+Use
+\[
+ x=y=1+Hu,\qquad a=b=\ell g,\qquad
+ \rho=\ell H/N-L .
+\]
+Here $1/\sqrt2\le\ell/N<1/\sqrt2+1/(t-4)+4/N<0.725$.
+Also $0<\rho<4/t$: equality at zero would force $N/2$ to divide
+$\ell$ since $H$ has just one factor of two. These choices put
+$m=\ell+L+\rho$ and $1/2\le R<0.527$.
+Consequently $q/g=\ell+L+1$ is odd and below $N$.
+The next FMA rounds $2(\ell+L)+1+\rho$ in units of $g$
+up to $2(\ell+L)+2$, so $j=2q$.
+
+Since $t-4<H<t$, $e/g=H^2\equiv4\bmod8$ and
+$2u<e+j<4u$. The latter follows from
+$(1-4/t)^2<H^2/N<1$ and $1.4<j/u<1.5$.
+Thus $(e+j)/g\equiv6\bmod8$ rounds upward by two units.
+The resulting signed error is
+\[
+ (Z-P)/g=2+2(1-\rho)-(\ell/N)^2 \longrightarrow 7/2 .
+\]
+Since $P\to1$ this proves Theorem 3.\done
+
+\para{At binary64 precision}
+For $p=53$, the deficits from $5$ and $4$ in Theorem 1 are
+approximately $5.3291\cdot10^{-15}$ and $4.3299\cdot10^{-15}$.
+The two inputs of Theorem 2 give deficits from $11/2$ of
+$7.8231\cdot10^{-8}$ and $3.9555\cdot10^{-7}$, respectively.
+The square above misses $7/2$ by about $1.2597\cdot10^{-7}$.
+These differences are evaluated before converting to decimal.
+
+\para{Consequence for testing}
+The inputs that force the unrestricted maximum of \DThree\
+have unequal lows even though their high parts agree. Squaring
+the same pair never reaches that coefficient in the limit.
+In the square construction the low component instead approaches
+$u/\sqrt2$ in ratio, and the high component is displaced from
+one by about $\sqrt u$.
+
+\newpage
+\sect{7. Prior work, checks and limits}
+
+Jolde\c{s}, Muller and Popescu [1] gave the algorithms and reported
+examples including $4.9916$ and $3.936$ at $p=53$. Muller and
+Rideau [2] corrected and improved the analysis. We use the numbering of
+the HAL version of [2]. The journal numbers these theorems 2.7 and 2.9. Their Theorems 2.6
+and 2.8 give, in the units of this paper,
+\[
+ \frac{5}{(1+u)^2}\ \text{(even)},\quad
+ \frac{11/2}{(1+u)^2}\ \text{(general)},\qquad
+ \frac{4+u/2}{(1+u)^2}\ \text{(third order)}.
+\]
+They gave examples near $4.98576$ at $p=24$, $5.49079$ and
+$3.99790$ at $p=53$. The grid distinctions in Sections~1--2 are theirs.
+The new steps localize equality, construct examples at every sufficiently
+large precision and exploit the shared cross term in a square.
+
+\para{Relation to our earlier notes}
+Our repository [5] treats the second product, Algorithm 11 of [1], in the
+same model with ties to even. For $p\ge4$ its maximum is
+$(5-12u+3u^2)/((1+3u-3u^2)(1+3u-u^2))$. The present paper has the same
+type of statement and shares with [5] the split at $xy=2$ from [2] and
+the use of parity on the rounding grids. The two algorithms, the other
+rules for ties and the case of equal operands are not in [5]. The three
+exact maxima together cover the three products of [1]. Our note [6]
+concerns another operation, one product of two rounded numbers with its
+error in ulps, and shares no result with this paper.
+
+\para{Related bounds}
+Kairn [3] proves a bound with coefficient four and an additive
+underflow term for \DThree. Its dedicated squaring kernel omits
+the low square. NVIDIA's high-accuracy pair product [4] interchanges
+the two inputs of \DThree. The source reports measured coefficients
+$4.0$ and $3.5$ for general and equal operands, respectively.
+Theorem 3 explains the latter in the ideal model.
+
+Hubrecht and Melquiond [7] prove by machine at $p=53$ the bound $5$ for
+the second product and $3$ for a dedicated square, which omits $a^2$ and
+differs from \DThree\ with equal operands. Jeannerod et al.\ [8] give
+asymptotically optimal bounds for kernels computing $ab+c$ under
+conditions such as $|c|\ge2|ab|$. These conditions exclude a plain product.
+
+\para{Reproduction}
+Run \texttt{sh reproduce.sh}. Rational arithmetic checks the examples of
+[1,2] and the families through $p=400$. An independent integer program
+exhausts normalized pairs on grids of step $u^3$ for $p=3,4,5$, checks
+a neighborhood of the maxima at $p=8$ through $12$ and checks
+squares at $p=8$ on the finer grid. A C test compares binary64
+intermediates, adjusting exact ties in software for Theorem 2.
+A further program, \texttt{exhaust.c}, takes all high words and all lows
+that are zero or at least $u/4$ in magnitude. At $p=6$, outside the range of Theorem 1, it finds
+the same maxima and no other maximizers. The review obtained the same at
+$p=7$ and $p=8$. The proofs do not rely on a grid cutoff.
+
+A separate check, \texttt{certificate.py}, starts from the bounded
+integer indices in Sections 2--3. It substitutes all remaining offsets
+(35 and 33 cases) and tests polynomial signs for every $0<u\le1/256$,
+by bounding negative terms after removing common powers of $u$.
+It checks the last comparison independently of the proof's final
+case split. The reductions to those indices still require the analysis.
+
+\para{Limits}
+The results concern the specified order, without underflow, overflow,
+or extra contractions. They do not give finite maxima for Theorems 2
+and 3, or analyze an entire library. At $p=53$ the exact maxima differ
+from $5$ and $4$ by less than $10^{-14}$, so Theorem 1 has no practical
+effect on error budgets there. The proofs are not machine-checked. The
+search for earlier work used public web sources, and an unnoticed earlier
+proof is possible.
+
+{\small\raggedright
+\textbf{References}\par
+[1] M. Jolde\c{s}, J.-M. Muller and V. Popescu. Tight and rigorous error
+bounds for basic building blocks of double-word arithmetic. \emph{ACM TOMS}
+44(2), 2017. DOI 10.1145/3121432.\par
+[2] J.-M. Muller and L. Rideau. Formalization of double-word arithmetic,
+and comments on [1]. \emph{ACM TOMS} 48(1), 2022. DOI 10.1145/3484514.
+HAL version hal-02972245v2.\par
+[3] Kairn. \texttt{github.com/danielepanozzo/kairn}, \texttt{proofs/theories/}\allowbreak\texttt{Mul22.v} and \texttt{Sqr22.v}, accessed December 2026.\par
+[4] NVIDIA CCCL. High-accuracy pair product in
+\texttt{fpmp\_impl\_muladd.h}, function \texttt{\_\_fpmp2\_high\_mul}.
+\texttt{github.com/NVIDIA/cccl}, accessed December 2026. Measurements
+in pull request 12519.\par
+[5] dIHlHIb. The exact relative error maximum of DWTimesDW2. December 2026.
+\texttt{github.com/dIHlHIb/sharp-double-word-product}.\par
+[6] dIHlHIb. Exact ulp error bounds for the product of two rounded values.
+December 2026. \texttt{github.com/dIHlHIb/rounded-product-error-bounds}.\par
+[7] T. Hubrecht and G. Melquiond. Verifying code that uses error-free
+transformations. \emph{ARITH 2026}.\par
+[8] C.-P. Jeannerod, M. Jolde\c{s}, N. Louvet and J.-M. Muller.
+Extended-precision FMA under parameterized double-word overlap: tight error
+bounds and examples. \emph{ARITH 2026}, 17--24.
+DOI 10.1109/ARITH69512.2026.00012.\par}
+\end{document}
