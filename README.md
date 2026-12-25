@@ -31,6 +31,17 @@ Two additional results help distinguish the roles of midpoint choices and repeat
 
 At p=24 the two exact maxima round to 4.9999971390 and 3.9999976754. At p=53 the gaps below 5 and 4 are approximately 5.3291e−15 and 4.3299e−15. The checks compute the gaps as exact fractions first.
 
+## Partial Lean proof
+
+Lean 4.19.0 checks that **both maximizing pairs attain the stated fractions**: for every p ≥ 8, with ties to even, the two input pairs in the second table are normalized and give exactly the errors in the first table. So the maxima are at least these values.
+
+Lean does **not** prove that no input has a larger error, nor that the maximizing inputs are the only ones. Those parts of the theorem rest on the paper. The results for the two other tie rules and for identical pairs are not covered either. [STATUS.md](STATUS.md) goes through the claims one by one.
+
+    sh check.sh
+
+builds the [sources](lean) in a temporary directory with Lean 4.19.0 and its bundled library, and prints the axioms used. Set `LEAN`
+to the absolute path of the executable if it is not on PATH. The paper predates this addition, so its remark that the proofs are not machine-checked describes the state before it.
+
 ## Reproduce
 
 Run from this directory with a POSIX shell, Python 3.9+ and a C compiler such as Clang or GCC supporting signed 128-bit integers, 64-bit long long, binary64 and fma. Keep assertions enabled and use the default rounding mode. No external Python modules, downloads or network access are needed. The run takes well under five minutes on a laptop.
@@ -58,10 +69,10 @@ The script writes three executables and hexadecimal traces in `build/`. It can a
 * [Hubrecht and Melquiond, ARITH 2026](https://www.arith2026.org/program.html), prove by machine at p=53 the bound 5u² for the second algorithm and 3u² for a dedicated square that omits a². That square differs from DWTimesDW3 with equal operands.
 * [Jeannerod, Joldeş, Louvet and Muller, ARITH 2026](https://doi.org/10.1109/ARITH69512.2026.00012), give asymptotically optimal bounds for kernels computing ab+c under conditions such as |c| ≥ 2|ab|. These conditions exclude the plain products treated here.
 * At p=53 the exact maxima differ from 5 and 4 by less than 10⁻¹⁴. Theorem 1 therefore has no practical effect on error budgets at that precision.
-* The proofs are on paper and not machine-checked. The search for earlier work used public web sources and does not guarantee priority. Please open an issue if you know an earlier proof.
+* The proofs are on paper. Only the attainment named above is also checked in Lean. The search for earlier work used public web sources and does not guarantee priority. Please open an issue if you know an earlier proof.
 
 ## Authorship and review
 
-GitHub user dIHlHIb. AI systems were used extensively for the proofs, programs and text. An independent AI review re-derived the proofs and tested the statements with its own exact programs. No human expert or journal has reviewed this work.
+GitHub user dIHlHIb. AI systems were used extensively for the proofs, programs and text. An independent AI review re-derived the proofs and tested the statements with its own exact programs. Another AI review compared the Lean statements with the paper, rebuilt the Lean proof and tested changed statements. No human expert or journal has reviewed this work.
 
 [License](LICENSE) covers the code and tests under MIT and the text under CC BY 4.0.
