@@ -18,6 +18,26 @@ terms is inexact. It proves bounds on absolute error for the three regions.
 [Bounds](Bounds.lean) compares the exact product in each region and
 applies the result at p = 8 to both lower examples. The two upper
 coefficients are 5/(1+u)² and (4+u/2)/(1+u)². See
-[STATUS](../STATUS.md) for the remaining gap to the exact maxima.
+[STATUS](../STATUS.md) for the relation of those estimates to the exact maxima.
 
 Author dIHlHIb. Heavy AI assistance. No human expert or journal review.
+
+## Exact bounds
+
+The exact proof starts with normalized inputs. Price proves
+the comparison with the two linear lower estimates and localizes an
+input that could attain or exceed the table. Trace gives the exact signed
+accounting inside the absolute value. FirstMax and Unique prove both
+crosses must round down in magnitude, exclude negative lows and force the
+two high offsets and low deficits. Fused and Directions handle the residual,
+the perturbation by the rounded low product, both grid directions and the
+forbidden normalization tie. Exact states maximum and attained in the
+original Products model. T = 2^k, G = NT and R = NG. The two sides use
+refE and refP in output ticks. The p = 8 examples include both orderings
+of the first pair.
+
+[Arbitrary](Arbitrary.lean) removes the binade and sign restrictions. Each input pair may use its own power-of-two tick. If the high magnitudes have integer binary exponents i and j, multiply the pairs by their respective signs and by 2^(2p+j) and 2^(2p+i). Both high words then lie in [R,2R) at k = i+j. Products.rescale proves the exact loss scaling. Products.arbitrary cancels the positive factors from both sides and uses the original absolute product. Pattern tests the signed table up to these rescalings. The worked example uses p = 8, a negative high of −132096 and a positive high of 66560.
+
+Thresholds, Local and Stage contain an alternative version of the localization
+steps. The exact proof does not use them; it uses Price and Trace. The script
+checks them too. They are in the namespace Budget.Earlier to avoid name collisions.

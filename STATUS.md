@@ -4,10 +4,10 @@
 
 | Claim of the note | Lean coverage |
 |---|---|
-| Theorem 1, DWTimesDW1: x = 1+2u, y = 1+4u, a = b = u−u² is normalized and has error coefficient M₁, for every p ≥ 8 | **PROVED in full** by [`Products.first`](lean/Witness.lean). The interchanged pair is not a separate statement. |
+| Theorem 1, DWTimesDW1: x = 1+2u, y = 1+4u, a = b = u−u² is normalized and has error coefficient M₁, for every p ≥ 8 | **PROVED in full** by [`Products.first`](lean/Witness.lean). Products.swapFirst and attained also cover interchange. |
 | Theorem 1, DWTimesDW3: x = y = 1+2u, a = u−3u², b = u−2u² is normalized and has error coefficient M₃, for every p ≥ 8 | **PROVED in full** by [`Products.third`](lean/Third.lean). |
-| Theorem 1: no input exceeds M₁ or M₃ | **NOT covered**. The general upper estimates below are larger than M₁ and M₃. |
-| Theorem 1: all maximizing inputs | **NOT covered**. |
+| Theorem 1: no input exceeds M₁ or M₃ | **PROVED** by Products.maximum after rescaling and by Products.arbitrary on the original signed ticks. The earlier general upper estimates below are larger than M₁ and M₃. |
+| Theorem 1: all maximizing inputs | **PROVED** for normalized high words by Products.maximum and Products.attained. Products.arbitrary gives the equivalence for signed inputs in any binades. |
 | Theorem 2, ties toward zero or away from zero, limit 11/2 and gap of order √u | **NOT covered**. |
 | Theorem 3, identical pairs, strict bound 7/2 and its sharpness | **NOT covered**. |
 | Gaps at p = 24 and 53, grids, certificate, stress tests, binary64 runs, prior results | **NOT covered**. |
@@ -18,12 +18,11 @@
 DWTimesDW1 and C ≤ (4+u/2)/(1+u)² for DWTimesDW3 at all p ≥ 8.
 The unchanged paper’s remark on the absence of machine checking is
 superseded for these bounds, the common error accounting, the midpoint
-argument in Section 2 and the listed examples. The subsequent parity
-and localization arguments needed to prove the exact maxima remain on paper.
+argument in Section 2 and the listed examples. The later Lean files also supersede that remark for localization, the two exact bounds and uniqueness including the independent sign and scale reduction.
 
-For these bounds only, inputs may be scaled by an additional 2^k
+For these bounds and the exact results, inputs may be scaled by an additional 2^k
 for any k ≥ 0 and results by 2^(2k). The valid predicate and loss
-function are unchanged. The high words in real units are assumed to lie in [1,2). The reduction of other inputs to this range by signs and powers of two is a hand argument, not proved in Lean.
+function are unchanged. For Products.maximum the high words in real units lie in [1,2). Products.arbitrary removes these bounds.
 See the [Lean guide](lean/README.md).
 
 ## Reading the statements
@@ -39,7 +38,7 @@ rounds once. e = xy − h is the exact residual by definition. `fast` performs a
     first:  loss = 5n² − 8n + 1,     (x+a)(y+b) = (n²+3n−1)(n²+5n−1)
     third:  loss = 4n² − 15n + 6,    (x+a)(y+b) = (n²+3n−3)(n²+3n−2)
 
-in ticks of size u⁴. The right column is plain algebra and is not a separate theorem. The coefficient of u² is loss·n² divided by the product,
+in ticks of size u⁴. The right column is included in Products.attained, which also verifies normalization and scales both columns by the square of the extra scale. The coefficient of u² is loss·n² divided by the product,
 which is M₁ and M₃ after division by n⁴. Both losses are positive.
 
 [Binary.lean](lean/Binary.lean) rounds an integer number of ticks. `lg` is the binary logarithm of the magnitude,
@@ -58,3 +57,14 @@ evaluated by the kernel. The `#eval` lines are diagnostics and prove nothing. Th
 MIT licensed. This guide is CC BY 4.0.
 
 Author dIHlHIb. Extensive AI assistance. No human expert or journal review.
+
+## Scope of the later Lean files
+
+[Exact.lean](lean/Exact.lean) uses the Section 1 reduction to positive
+high words in [1,2). Products.maximum compares the absolute loss by
+cross multiplication with the proposed table fraction for every p ≥ 8
+and k ≥ 0. Products.attained verifies every tuple in Optimal, including
+the swapped first tuple. The reference numerator and denominator are
+positive by Budget.compareRef. Multiplying the loss ratio by N² gives
+the coefficient C. Products.eight checks equality for both orders.
+Products.scaleLoss covers common grid refinement. [Arbitrary.lean](lean/Arbitrary.lean) proves commutation with independent signed power-of-two factors and carries the comparison back to the original loss and absolute product. Products.arbitrary uses the original valid predicate and nonzero high words. With a zero high word, normalization and exact rounding of the low imply a zero pair. Its equivalence tests exactly the table in the rescaled coordinates. Products.signedExample verifies equality with a negative first operand and different binades.

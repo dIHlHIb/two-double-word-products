@@ -31,13 +31,13 @@ Two additional results help distinguish the roles of midpoint choices and repeat
 
 At p=24 the two exact maxima round to 4.9999971390 and 3.9999976754. At p=53 the gaps below 5 and 4 are approximately 5.3291e−15 and 4.3299e−15. The checks compute the gaps as exact fractions first.
 
-## Partial Lean proof
+## Lean proof of both maxima
 
 Lean 4.19.0 checks that **both maximizing pairs attain the stated fractions**: for every p ≥ 8, with ties to even, the two input pairs in the second table are normalized and give exactly the errors in the first table. So the maxima are at least these values.
 
-For every p ≥ 8 and arbitrarily fine inputs with both high words in [1,2), [Products.upperBounds](lean/Bounds.lean) proves the upper coefficients 5/(1+u)² for the first order and (4+u/2)/(1+u)² for the third, with ties to even. These are the known bounds of Muller and Rideau, not new results. The reduction of other inputs to this range by signs and powers of two is a hand argument. The [Lean guide](lean/README.md) explains the rounding model.
+For every p ≥ 8 and arbitrarily fine inputs with both high words in [1,2), [Products.upperBounds](lean/Bounds.lean) proves the upper coefficients 5/(1+u)² for the first order and (4+u/2)/(1+u)² for the third, with ties to even. These are the known bounds of Muller and Rideau, not new results. The [Lean guide](lean/README.md) explains the rounding model.
 
-Lean does **not** prove the smaller, exact upper coefficients in the table or uniqueness of the maximizing inputs. Those parts of the theorem rest on the paper. The results for the two other tie rules and for identical pairs are not covered either. [STATUS.md](STATUS.md) goes through the claims one by one.
+The [exact proof](lean/Exact.lean) also proves the smaller upper coefficients in the table and uniqueness of the normalized maximizing inputs. The [signed result](lean/Arbitrary.lean) proves the bound and characterizes equality on arbitrary input binades. Only the first algorithm permits interchange. The two other tie rules and identical-pair results remain outside these theorems. [STATUS.md](STATUS.md) goes through the claims one by one.
 
     sh check.sh
 
@@ -71,7 +71,7 @@ The script writes three executables and hexadecimal traces in `build/`. It can a
 * [Hubrecht and Melquiond, ARITH 2026](https://www.arith2026.org/program.html), prove by machine at p=53 the bound 5u² for the second algorithm and 3u² for a dedicated square that omits a². That square differs from DWTimesDW3 with equal operands.
 * [Jeannerod, Joldeş, Louvet and Muller, ARITH 2026](https://doi.org/10.1109/ARITH69512.2026.00012), give asymptotically optimal bounds for kernels computing ab+c under conditions such as |c| ≥ 2|ab|. These conditions exclude the plain products treated here.
 * At p=53 the exact maxima differ from 5 and 4 by less than 10⁻¹⁴. Theorem 1 therefore has no practical effect on error budgets at that precision.
-* The proofs are on paper. Lean also checks the attainment and general upper estimates named above. The search for earlier work used public web sources and does not guarantee priority. Please open an issue if you know an earlier proof.
+* The proofs are on paper. Lean checks attainment, general upper estimates and both exact maxima with their equality cases. The search for earlier work used public web sources and does not guarantee priority. Please open an issue if you know an earlier proof.
 
 ## Authorship and review
 
