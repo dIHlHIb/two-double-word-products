@@ -6,11 +6,25 @@
 |---|---|
 | Theorem 1, DWTimesDW1: x = 1+2u, y = 1+4u, a = b = u−u² is normalized and has error coefficient M₁, for every p ≥ 8 | **PROVED in full** by [`Products.first`](lean/Witness.lean). The interchanged pair is not a separate statement. |
 | Theorem 1, DWTimesDW3: x = y = 1+2u, a = u−3u², b = u−2u² is normalized and has error coefficient M₃, for every p ≥ 8 | **PROVED in full** by [`Products.third`](lean/Third.lean). |
-| Theorem 1: no input exceeds M₁ or M₃ | **NOT covered**. Lean gives only that the maxima are at least M₁ and M₃. |
+| Theorem 1: no input exceeds M₁ or M₃ | **NOT covered**. The general upper estimates below are larger than M₁ and M₃. |
 | Theorem 1: all maximizing inputs | **NOT covered**. |
 | Theorem 2, ties toward zero or away from zero, limit 11/2 and gap of order √u | **NOT covered**. |
 | Theorem 3, identical pairs, strict bound 7/2 and its sharpness | **NOT covered**. |
 | Gaps at p = 24 and 53, grids, certificate, stress tests, binary64 runs, prior results | **NOT covered**. |
+
+## Additional upper estimates
+
+[Products.upperBounds](lean/Bounds.lean) proves C ≤ 5/(1+u)² for
+DWTimesDW1 and C ≤ (4+u/2)/(1+u)² for DWTimesDW3 at all p ≥ 8.
+The unchanged paper’s remark on the absence of machine checking is
+superseded for these bounds, the common error accounting, the midpoint
+argument in Section 2 and the listed examples. The subsequent parity
+and localization arguments needed to prove the exact maxima remain on paper.
+
+For these bounds only, inputs may be scaled by an additional 2^k
+for any k ≥ 0 and results by 2^(2k). The valid predicate and loss
+function are unchanged. The high words in real units are assumed to lie in [1,2). The reduction of other inputs to this range by signs and powers of two is a hand argument, not proved in Lean.
+See the [Lean guide](lean/README.md).
 
 ## Reading the statements
 
@@ -42,3 +56,5 @@ temporary directory, prints the axiom reports and removes its files. The only ax
 `Classical.choice` and `Quot.sound`. No theorem uses `Lean.ofReduceBool` or `native_decide`: finite cases are
 evaluated by the kernel. The `#eval` lines are diagnostics and prove nothing. The Lean sources and the shell script are
 MIT licensed. This guide is CC BY 4.0.
+
+Author dIHlHIb. Extensive AI assistance. No human expert or journal review.

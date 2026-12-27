@@ -35,7 +35,9 @@ At p=24 the two exact maxima round to 4.9999971390 and 3.9999976754. At p=53 the
 
 Lean 4.19.0 checks that **both maximizing pairs attain the stated fractions**: for every p ≥ 8, with ties to even, the two input pairs in the second table are normalized and give exactly the errors in the first table. So the maxima are at least these values.
 
-Lean does **not** prove that no input has a larger error, nor that the maximizing inputs are the only ones. Those parts of the theorem rest on the paper. The results for the two other tie rules and for identical pairs are not covered either. [STATUS.md](STATUS.md) goes through the claims one by one.
+For every p ≥ 8 and arbitrarily fine inputs with both high words in [1,2), [Products.upperBounds](lean/Bounds.lean) proves the upper coefficients 5/(1+u)² for the first order and (4+u/2)/(1+u)² for the third, with ties to even. These are the known bounds of Muller and Rideau, not new results. The reduction of other inputs to this range by signs and powers of two is a hand argument. The [Lean guide](lean/README.md) explains the rounding model.
+
+Lean does **not** prove the smaller, exact upper coefficients in the table or uniqueness of the maximizing inputs. Those parts of the theorem rest on the paper. The results for the two other tie rules and for identical pairs are not covered either. [STATUS.md](STATUS.md) goes through the claims one by one.
 
     sh check.sh
 
@@ -69,10 +71,10 @@ The script writes three executables and hexadecimal traces in `build/`. It can a
 * [Hubrecht and Melquiond, ARITH 2026](https://www.arith2026.org/program.html), prove by machine at p=53 the bound 5u² for the second algorithm and 3u² for a dedicated square that omits a². That square differs from DWTimesDW3 with equal operands.
 * [Jeannerod, Joldeş, Louvet and Muller, ARITH 2026](https://doi.org/10.1109/ARITH69512.2026.00012), give asymptotically optimal bounds for kernels computing ab+c under conditions such as |c| ≥ 2|ab|. These conditions exclude the plain products treated here.
 * At p=53 the exact maxima differ from 5 and 4 by less than 10⁻¹⁴. Theorem 1 therefore has no practical effect on error budgets at that precision.
-* The proofs are on paper. Only the attainment named above is also checked in Lean. The search for earlier work used public web sources and does not guarantee priority. Please open an issue if you know an earlier proof.
+* The proofs are on paper. Lean also checks the attainment and general upper estimates named above. The search for earlier work used public web sources and does not guarantee priority. Please open an issue if you know an earlier proof.
 
 ## Authorship and review
 
-GitHub user dIHlHIb. AI systems were used extensively for the proofs, programs and text. An independent AI review re-derived the proofs and tested the statements with its own exact programs. Another AI review compared the Lean statements with the paper, rebuilt the Lean proof and tested changed statements. No human expert or journal has reviewed this work.
+GitHub user dIHlHIb. AI systems were used extensively for the proofs, programs and text. An independent AI review re-derived the proofs and tested the statements with its own exact programs. Another AI review compared the Lean statements with the paper, rebuilt the Lean proof and tested changed statements. An independent AI reader compared the added Lean statements with the text. No human expert or journal has reviewed this work.
 
 [License](LICENSE) covers the code and tests under MIT and the text under CC BY 4.0.
