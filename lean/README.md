@@ -20,7 +20,7 @@ applies the result at p = 8 to both lower examples. The two upper
 coefficients are 5/(1+u)² and (4+u/2)/(1+u)². See
 [STATUS](../STATUS.md) for the relation of those estimates to the exact maxima.
 
-Author dIHlHIb. Heavy AI assistance. No human expert or journal review.
+Author dIHlHIb. Written by AI systems. No human or journal review.
 
 ## Exact bounds
 

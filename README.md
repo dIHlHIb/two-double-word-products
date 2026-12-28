@@ -42,7 +42,7 @@ The [exact proof](lean/Exact.lean) also proves the smaller upper coefficients in
     sh check.sh
 
 builds the [sources](lean) in a temporary directory with Lean 4.19.0 and its bundled library, and prints the axioms used. Set `LEAN`
-to the absolute path of the executable if it is not on PATH. The paper predates this addition, so its remark that the proofs are not machine-checked describes the state before it.
+to the absolute path of the executable if it is not on PATH.
 
 ## Reproduce
 
@@ -70,11 +70,11 @@ The script writes three executables and hexadecimal traces in `build/`. It can a
 * The proof assumes the operation order stated above. Underflow, overflow, extra contractions, arbitrary overlapping words and whole library functions lie outside the claims. The finite grids omit sufficiently small lows. The paper handles them analytically.
 * [Hubrecht and Melquiond, ARITH 2026](https://www.arith2026.org/program.html), prove by machine at p=53 the bound 5u² for the second algorithm and 3u² for a dedicated square that omits a². That square differs from DWTimesDW3 with equal operands.
 * [Jeannerod, Joldeş, Louvet and Muller, ARITH 2026](https://doi.org/10.1109/ARITH69512.2026.00012), give asymptotically optimal bounds for kernels computing ab+c under conditions such as |c| ≥ 2|ab|. These conditions exclude the plain products treated here.
-* At p=53 the exact maxima differ from 5 and 4 by less than 10⁻¹⁴. Theorem 1 therefore has no practical effect on error budgets at that precision.
+* At p=53 the coefficients are below 5 and 4 by about 5.33 × 10⁻¹⁵ and 4.33 × 10⁻¹⁵, respectively. The effect on a budget depends on its remaining margin.
 * The proofs are on paper. Lean checks attainment, general upper estimates and both exact maxima with their equality cases. The search for earlier work used public web sources and does not guarantee priority. Please open an issue if you know an earlier proof.
 
 ## Authorship and review
 
-GitHub user dIHlHIb. AI systems were used extensively for the proofs, programs and text. An independent AI review re-derived the proofs and tested the statements with its own exact programs. Another AI review compared the Lean statements with the paper, rebuilt the Lean proof and tested changed statements. An independent AI reader compared the added Lean statements with the text. No human expert or journal has reviewed this work.
+Author dIHlHIb. AI systems wrote the proofs, programs and text. An independent AI review re-derived the proofs and tested the statements with its own exact programs. Another AI review compared the Lean statements with the paper, rebuilt the Lean proof and tested changed statements. An independent AI reader compared the added Lean statements with the text. No human or journal has reviewed this work.
 
 [License](LICENSE) covers the code and tests under MIT and the text under CC BY 4.0.

@@ -466,9 +466,11 @@ case split. The reductions to those indices still require the analysis.
 \para{Limits}
 The results concern the specified order, without underflow, overflow,
 or extra contractions. They do not give finite maxima for Theorems 2
-and 3, or analyze an entire library. At $p=53$ the exact maxima differ
-from $5$ and $4$ by less than $10^{-14}$, so Theorem 1 has no practical
-effect on error budgets there. The proofs are not machine-checked. The
+and 3, or analyze an entire library. At $p=53$ the coefficients are below $5$ and $4$ by about
+$5.33\times10^{-15}$ and $4.33\times10^{-15}$, respectively.
+The effect on a budget depends on its remaining margin. Lean checks
+both maxima and equality cases of Theorem 1 for $p\ge8$ in the integer
+model. Theorems 2 and 3 remain outside Lean. The
 search for earlier work used public web sources, and an unnoticed earlier
 proof is possible.
 

@@ -16,9 +16,9 @@
 
 [Products.upperBounds](lean/Bounds.lean) proves C ≤ 5/(1+u)² for
 DWTimesDW1 and C ≤ (4+u/2)/(1+u)² for DWTimesDW3 at all p ≥ 8.
-The unchanged paper’s remark on the absence of machine checking is
-superseded for these bounds, the common error accounting, the midpoint
-argument in Section 2 and the listed examples. The later Lean files also supersede that remark for localization, the two exact bounds and uniqueness including the independent sign and scale reduction.
+Lean also checks the common error accounting, the midpoint argument in Section 2,
+the listed examples, localization, both exact bounds and uniqueness including
+the independent sign and scale reduction.
 
 For these bounds and the exact results, inputs may be scaled by an additional 2^k
 for any k ≥ 0 and results by 2^(2k). The valid predicate and loss
